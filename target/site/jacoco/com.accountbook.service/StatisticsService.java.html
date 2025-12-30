@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="zh"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>StatisticsService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">personal-account-book</a> &gt; <a href="index.source.html" class="el_package">com.accountbook.service</a> &gt; <span class="el_source">StatisticsService.java</span></div><h1>StatisticsService.java</h1><pre class="source lang-java linenums">package com.accountbook.service;
+
+import com.accountbook.model.Transaction;
+import com.accountbook.model.User;
+import java.util.*;
+
+public class StatisticsService {
+    private List&lt;Transaction&gt; transactionsSnapshot;
+
+<span class="nc" id="L10">    public StatisticsService(User user) {</span>
+        // store a snapshot of transactions to avoid storing mutable User
+<span class="nc" id="L12">        this.transactionsSnapshot = new ArrayList&lt;&gt;(user.getTransactions());</span>
+<span class="nc" id="L13">    }</span>
+
+    public Map&lt;String, Double&gt; getCategoryExpense() {
+<span class="nc" id="L16">        Map&lt;String, Double&gt; result = new HashMap&lt;&gt;();</span>
+<span class="nc bnc" id="L17" title="All 2 branches missed.">        for (Transaction transaction : transactionsSnapshot) {</span>
+<span class="nc bnc" id="L18" title="All 2 branches missed.">            if (&quot;支出&quot;.equals(transaction.getType())) {</span>
+<span class="nc" id="L19">                String categoryName = transaction.getCategory().getName();</span>
+<span class="nc" id="L20">                result.put(categoryName, result.getOrDefault(categoryName, 0.0) + transaction.getAmount());</span>
+            }
+<span class="nc" id="L22">        }</span>
+<span class="nc" id="L23">        return result;</span>
+    }
+
+    // 在StatisticsService.java中添加一个有除零风险的方法
+    public double getAverageDailyExpense() {
+        // 植入缺陷：可能除零的计算
+<span class="nc" id="L29">        double totalExpense = getMonthlyExpense();</span>
+<span class="nc" id="L30">        int daysInMonth = 30; // 简化假设</span>
+
+        // 没有检查daysInMonth是否为0
+<span class="nc" id="L33">        double average = totalExpense / daysInMonth;  // 如果daysInMonth=0，除零错误</span>
+
+<span class="nc" id="L35">        return average;</span>
+    }
+
+    public Map&lt;String, Double&gt; getDailyExpenseLast7Days() {
+<span class="nc" id="L39">        Map&lt;String, Double&gt; result = new LinkedHashMap&lt;&gt;();</span>
+<span class="nc" id="L40">        Calendar calendar = Calendar.getInstance();</span>
+
+<span class="nc bnc" id="L42" title="All 2 branches missed.">        for (int i = 6; i &gt;= 0; i--) {</span>
+<span class="nc" id="L43">            calendar.setTime(new Date());</span>
+<span class="nc" id="L44">            calendar.add(Calendar.DAY_OF_YEAR, -i);</span>
+<span class="nc" id="L45">            String dateKey = String.format(&quot;%tm-%td&quot;, calendar, calendar);</span>
+<span class="nc" id="L46">            result.put(dateKey, 0.0);</span>
+        }
+
+<span class="nc bnc" id="L49" title="All 2 branches missed.">        for (Transaction transaction : transactionsSnapshot) {</span>
+<span class="nc bnc" id="L50" title="All 2 branches missed.">            if (&quot;支出&quot;.equals(transaction.getType())) {</span>
+<span class="nc" id="L51">                Calendar transCal = Calendar.getInstance();</span>
+<span class="nc" id="L52">                transCal.setTime(transaction.getDate());</span>
+<span class="nc" id="L53">                String dateKey = String.format(&quot;%tm-%td&quot;, transCal, transCal);</span>
+<span class="nc bnc" id="L54" title="All 2 branches missed.">                if (result.containsKey(dateKey)) {</span>
+<span class="nc" id="L55">                    result.put(dateKey, result.get(dateKey) + transaction.getAmount());</span>
+                }
+            }
+<span class="nc" id="L58">        }</span>
+
+<span class="nc" id="L60">        return result;</span>
+    }
+
+    public double getMonthlyExpense() {
+<span class="nc" id="L64">        return transactionsSnapshot.stream()</span>
+<span class="nc" id="L65">                .filter(t -&gt; &quot;支出&quot;.equals(t.getType()))</span>
+<span class="nc" id="L66">                .mapToDouble(Transaction::getAmount)</span>
+<span class="nc" id="L67">                .sum();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

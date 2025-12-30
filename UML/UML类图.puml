@@ -1,0 +1,63 @@
+@startuml
+class User {
+  - username: String
+  - budget: Budget
+  - categories: list<Category>
+  - transactions: list<Transaction>
+  + setBudget(amount:int,startDate: Date,endDate: Date)
+  + addCategory(name:String)
+  + deleteCategory(name:String)
+  + addTransaction(transaction:Transaction)
+  + editTransaction(transaction:Transaction)
+  + deleteTransaction(transaction:Transaction)
+}
+
+class Transaction {
+  - transactionId: String
+  - amount: Double
+  - type: String
+  - category: Category
+  - time: Date
+  - notes: String
+}
+
+class Category {
+  - name: String
+  - type: String
+}
+
+class Statistics {
+  - user: User
+  + getDailyStats(date:Date)
+  + getWeeklyStats(year:int,week:int)
+  + getMonthlyStats(year:int,month:int)
+  + getCategoryAnalysis(category:Category)
+}
+
+class Budget {
+  - startDate: Date
+  - endDate: Date
+  - totalAmount: Double
+  - currentSpending: Double
+  + setPeriod(startDate: Date,endDate: Date)
+  + setAmount(amount:int)
+  + getProgress(): Double
+  + isOverBudget(): Boolean
+}
+
+class Search {
+  - user: User
+  + searchByKeyword(input:String):Transaction
+  + searchByDate(date:Date):Transaction
+  + searchByCategory(input:String):Transaction
+}
+
+' 关系定义
+User "1" --> "many" Category : 自定义
+User "1" --> "many" Transaction : 拥有
+Transaction "1" --> "1" Category : 属于
+User "1" --> "1" Budget : 设置
+Statistics --> User: 分析
+Search --> User : 检索
+
+@enduml

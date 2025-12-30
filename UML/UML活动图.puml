@@ -1,0 +1,63 @@
+@startuml
+start
+:用户打开App;
+if (是否进行过初始化) then (yes)
+  :选择账户;
+else (no)
+  :创建账户;
+endif
+repeat:App显示主页;
+switch(用户选择功能页)
+case ( 预算页 )
+  :App显示预算页;
+  if(用户未设置过预算)
+  :用户设置预算;
+  else
+  :用户修改预算;
+  endif
+  :App更新当前预算;
+  if(支出达到预算一定比例)then(yes)
+  :显示超支提醒;
+  else(no)
+  endif
+case ( 记账页 ) 
+  :App显示记账页;
+  :用户选择收入/支出;
+  if(用户是否选择自定义分类)then (yes)
+  :App显示输入弹窗;
+  :用户输入新分类名;
+  :App保存新分类;
+  else(no)
+  endif
+  :用户选择分类;
+  :用户记录金额;
+  :App保存数据;
+case ( 统计页)
+  :App显示统计图表;
+  :用户点击图表项目;
+  :App显示项目信息;
+  if(用户选择导出报表)then(yes)
+  :App将统计数据导出到文件系统;
+  else(no)
+endif
+case ( 搜索页 )
+  :App显示搜索页;
+  switch(用户选择查找方式)
+  case(按日期查找)
+  :App显示日期选择界面;
+  :用户选择日期;
+  :App根据日期筛选交易记录;
+  case(按分类查找)
+  :App显示分类;
+  :用户选择分类;
+  :App根据分类筛选交易记录;
+  case(按名称搜索)
+  :App显示搜索框;
+  :用户输入文本;
+  :App根据文本匹配交易记录;
+  endswitch
+  :App显示交易记录;
+endswitch
+repeat while(用户退出当前页面)
+stop
+@enduml

@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="zh"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>BudgetFrame.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">personal-account-book</a> &gt; <a href="index.source.html" class="el_package">com.accountbook.ui</a> &gt; <span class="el_source">BudgetFrame.java</span></div><h1>BudgetFrame.java</h1><pre class="source lang-java linenums">package com.accountbook.ui;
+
+import com.accountbook.model.User;
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+
+public class BudgetFrame extends JFrame {
+    private User user;
+    private MainFrame mainFrame;
+    private JTextField budgetField;
+    private JTextField thresholdField;
+    private JCheckBox incomeCheckBox;
+    private JCheckBox alertCheckBox;
+
+<span class="nc" id="L17">    public BudgetFrame(User user, MainFrame mainFrame) {</span>
+<span class="nc" id="L18">        this.user = user;</span>
+<span class="nc" id="L19">        this.mainFrame = mainFrame;</span>
+<span class="nc" id="L20">        initializeUI();</span>
+<span class="nc" id="L21">    }</span>
+
+    private void initializeUI() {
+<span class="nc" id="L24">        setTitle(&quot;预算设置&quot;);</span>
+<span class="nc" id="L25">        setSize(350, 400);</span>
+<span class="nc" id="L26">        setLocationRelativeTo(null);</span>
+<span class="nc" id="L27">        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);</span>
+
+<span class="nc" id="L29">        JPanel mainPanel = new JPanel(new BorderLayout());</span>
+<span class="nc" id="L30">        mainPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));</span>
+
+        // 标题
+<span class="nc" id="L33">        JLabel titleLabel = new JLabel(&quot;预算设置&quot;, JLabel.CENTER);</span>
+<span class="nc" id="L34">        titleLabel.setFont(new Font(&quot;微软雅黑&quot;, Font.BOLD, 18));</span>
+<span class="nc" id="L35">        mainPanel.add(titleLabel, BorderLayout.NORTH);</span>
+
+        // 表单面板
+<span class="nc" id="L38">        JPanel formPanel = new JPanel(new GridLayout(5, 1, 10, 15));</span>
+
+        // 当前预算
+<span class="nc" id="L41">        JPanel currentBudgetPanel = new JPanel(new BorderLayout());</span>
+<span class="nc" id="L42">        JLabel currentLabel = new JLabel(&quot;当前每月预算:&quot;);</span>
+<span class="nc" id="L43">        JLabel currentAmount = new JLabel(String.format(&quot;%.2f&quot;, user.getMonthlyBudget()));</span>
+<span class="nc" id="L44">        currentLabel.setFont(new Font(&quot;微软雅黑&quot;, Font.PLAIN, 14));</span>
+<span class="nc" id="L45">        currentAmount.setFont(new Font(&quot;微软雅黑&quot;, Font.BOLD, 16));</span>
+<span class="nc" id="L46">        currentAmount.setForeground(Color.BLUE);</span>
+<span class="nc" id="L47">        currentBudgetPanel.add(currentLabel, BorderLayout.WEST);</span>
+<span class="nc" id="L48">        currentBudgetPanel.add(currentAmount, BorderLayout.EAST);</span>
+
+        // 修改预算
+<span class="nc" id="L51">        JPanel budgetPanel = new JPanel(new BorderLayout());</span>
+<span class="nc" id="L52">        JLabel budgetLabel = new JLabel(&quot;修改每月预算:&quot;);</span>
+<span class="nc" id="L53">        budgetField = new JTextField();</span>
+<span class="nc" id="L54">        budgetField.setText(String.valueOf(user.getMonthlyBudget()));</span>
+<span class="nc" id="L55">        budgetLabel.setFont(new Font(&quot;微软雅黑&quot;, Font.PLAIN, 14));</span>
+<span class="nc" id="L56">        budgetPanel.add(budgetLabel, BorderLayout.WEST);</span>
+<span class="nc" id="L57">        budgetPanel.add(budgetField, BorderLayout.CENTER);</span>
+
+        // 收入加入预算
+<span class="nc" id="L60">        incomeCheckBox = new JCheckBox(&quot;收入加入预算&quot;);</span>
+<span class="nc" id="L61">        incomeCheckBox.setSelected(user.isIncludeIncome());</span>
+<span class="nc" id="L62">        incomeCheckBox.setFont(new Font(&quot;微软雅黑&quot;, Font.PLAIN, 14));</span>
+
+        // 超支提醒
+<span class="nc" id="L65">        alertCheckBox = new JCheckBox(&quot;开启超支提醒&quot;);</span>
+<span class="nc" id="L66">        alertCheckBox.setSelected(user.isEnableAlert());</span>
+<span class="nc" id="L67">        alertCheckBox.setFont(new Font(&quot;微软雅黑&quot;, Font.PLAIN, 14));</span>
+
+        // 提醒阈值
+<span class="nc" id="L70">        JPanel thresholdPanel = new JPanel(new BorderLayout());</span>
+<span class="nc" id="L71">        JLabel thresholdLabel = new JLabel(&quot;当支出达到预算的:&quot;);</span>
+<span class="nc" id="L72">        thresholdField = new JTextField();</span>
+<span class="nc" id="L73">        thresholdField.setText(String.valueOf(user.getAlertThreshold()));</span>
+<span class="nc" id="L74">        JLabel percentLabel = new JLabel(&quot;%时提醒&quot;);</span>
+<span class="nc" id="L75">        thresholdLabel.setFont(new Font(&quot;微软雅黑&quot;, Font.PLAIN, 14));</span>
+<span class="nc" id="L76">        percentLabel.setFont(new Font(&quot;微软雅黑&quot;, Font.PLAIN, 14));</span>
+
+<span class="nc" id="L78">        JPanel thresholdInputPanel = new JPanel(new FlowLayout());</span>
+<span class="nc" id="L79">        thresholdInputPanel.add(thresholdField);</span>
+<span class="nc" id="L80">        thresholdInputPanel.add(percentLabel);</span>
+
+<span class="nc" id="L82">        thresholdPanel.add(thresholdLabel, BorderLayout.WEST);</span>
+<span class="nc" id="L83">        thresholdPanel.add(thresholdInputPanel, BorderLayout.CENTER);</span>
+
+<span class="nc" id="L85">        formPanel.add(currentBudgetPanel);</span>
+<span class="nc" id="L86">        formPanel.add(budgetPanel);</span>
+<span class="nc" id="L87">        formPanel.add(incomeCheckBox);</span>
+<span class="nc" id="L88">        formPanel.add(alertCheckBox);</span>
+<span class="nc" id="L89">        formPanel.add(thresholdPanel);</span>
+
+<span class="nc" id="L91">        mainPanel.add(formPanel, BorderLayout.CENTER);</span>
+
+        // 按钮面板
+<span class="nc" id="L94">        JPanel buttonPanel = new JPanel(new FlowLayout());</span>
+<span class="nc" id="L95">        JButton saveButton = new JButton(&quot;保存设置&quot;);</span>
+<span class="nc" id="L96">        JButton backButton = new JButton(&quot;返回主页&quot;);</span>
+
+<span class="nc" id="L98">        saveButton.setFont(new Font(&quot;微软雅黑&quot;, Font.PLAIN, 14));</span>
+<span class="nc" id="L99">        backButton.setFont(new Font(&quot;微软雅黑&quot;, Font.PLAIN, 14));</span>
+
+<span class="nc" id="L101">        saveButton.addActionListener(new SaveButtonListener());</span>
+<span class="nc" id="L102">        backButton.addActionListener(e -&gt; {</span>
+<span class="nc" id="L103">            mainFrame.refreshData();</span>
+<span class="nc" id="L104">            dispose();</span>
+<span class="nc" id="L105">        });</span>
+
+<span class="nc" id="L107">        buttonPanel.add(saveButton);</span>
+<span class="nc" id="L108">        buttonPanel.add(backButton);</span>
+
+<span class="nc" id="L110">        mainPanel.add(buttonPanel, BorderLayout.SOUTH);</span>
+
+<span class="nc" id="L112">        add(mainPanel);</span>
+<span class="nc" id="L113">    }</span>
+
+<span class="nc" id="L115">    private class SaveButtonListener implements ActionListener {</span>
+        @Override
+        public void actionPerformed(ActionEvent e) {
+            try {
+<span class="nc" id="L119">                double newBudget = Double.parseDouble(budgetField.getText());</span>
+<span class="nc" id="L120">                double newThreshold = Double.parseDouble(thresholdField.getText());</span>
+
+<span class="nc bnc" id="L122" title="All 6 branches missed.">                if (newBudget &lt; 0 || newThreshold &lt; 0 || newThreshold &gt; 100) {</span>
+<span class="nc" id="L123">                    JOptionPane.showMessageDialog(BudgetFrame.this,</span>
+                            &quot;请输入有效的数值（预算≥0，阈值0-100）&quot;, &quot;输入错误&quot;, JOptionPane.ERROR_MESSAGE);
+<span class="nc" id="L125">                    return;</span>
+                }
+
+<span class="nc" id="L128">                user.setMonthlyBudget(newBudget);</span>
+<span class="nc" id="L129">                user.setIncludeIncome(incomeCheckBox.isSelected());</span>
+<span class="nc" id="L130">                user.setEnableAlert(alertCheckBox.isSelected());</span>
+<span class="nc" id="L131">                user.setAlertThreshold(newThreshold);</span>
+
+<span class="nc" id="L133">                JOptionPane.showMessageDialog(BudgetFrame.this, &quot;预算设置保存成功！&quot;);</span>
+<span class="nc" id="L134">                mainFrame.refreshData();</span>
+
+<span class="nc" id="L136">            } catch (NumberFormatException ex) {</span>
+<span class="nc" id="L137">                JOptionPane.showMessageDialog(BudgetFrame.this,</span>
+                        &quot;请输入有效的数字&quot;, &quot;输入错误&quot;, JOptionPane.ERROR_MESSAGE);
+<span class="nc" id="L139">            }</span>
+<span class="nc" id="L140">        }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

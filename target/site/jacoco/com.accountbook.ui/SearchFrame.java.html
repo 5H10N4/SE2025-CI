@@ -1,0 +1,266 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="zh"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SearchFrame.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">personal-account-book</a> &gt; <a href="index.source.html" class="el_package">com.accountbook.ui</a> &gt; <span class="el_source">SearchFrame.java</span></div><h1>SearchFrame.java</h1><pre class="source lang-java linenums">package com.accountbook.ui;
+
+import com.accountbook.model.Transaction;
+import com.accountbook.model.User;
+import com.accountbook.service.SearchService;
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.List;
+
+public class SearchFrame extends JFrame {
+    private User user;
+    private SearchService searchService;
+
+    private JTextField keywordField;
+    private JComboBox&lt;String&gt; categoryComboBox;
+    private JComboBox&lt;String&gt; typeComboBox;
+    private JComboBox&lt;String&gt; dateRangeComboBox;
+    private JTable resultTable;
+    private DefaultTableModel tableModel;
+    private JLabel resultCountLabel;
+
+<span class="nc" id="L28">    public SearchFrame(User user) {</span>
+<span class="nc" id="L29">        this.user = user;</span>
+<span class="nc" id="L30">        this.searchService = new SearchService(user);</span>
+<span class="nc" id="L31">        initializeUI();</span>
+<span class="nc" id="L32">    }</span>
+
+    private void initializeUI() {
+<span class="nc" id="L35">        setTitle(&quot;查找交易记录&quot;);</span>
+<span class="nc" id="L36">        setSize(700, 500);</span>
+<span class="nc" id="L37">        setLocationRelativeTo(null);</span>
+<span class="nc" id="L38">        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);</span>
+
+<span class="nc" id="L40">        JPanel mainPanel = new JPanel(new BorderLayout());</span>
+<span class="nc" id="L41">        mainPanel.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));</span>
+
+        // 标题
+<span class="nc" id="L44">        JLabel titleLabel = new JLabel(&quot;查找交易记录&quot;, JLabel.CENTER);</span>
+<span class="nc" id="L45">        titleLabel.setFont(new Font(&quot;微软雅黑&quot;, Font.BOLD, 18));</span>
+<span class="nc" id="L46">        mainPanel.add(titleLabel, BorderLayout.NORTH);</span>
+
+        // 搜索条件面板
+<span class="nc" id="L49">        mainPanel.add(createSearchPanel(), BorderLayout.NORTH);</span>
+
+        // 结果表格
+<span class="nc" id="L52">        mainPanel.add(createResultPanel(), BorderLayout.CENTER);</span>
+
+        // 底部按钮
+<span class="nc" id="L55">        mainPanel.add(createButtonPanel(), BorderLayout.SOUTH);</span>
+
+<span class="nc" id="L57">        add(mainPanel);</span>
+
+        // 初始搜索
+<span class="nc" id="L60">        performSearch();</span>
+<span class="nc" id="L61">    }</span>
+
+    private JPanel createSearchPanel() {
+<span class="nc" id="L64">        JPanel searchPanel = new JPanel(new GridLayout(2, 4, 10, 10));</span>
+<span class="nc" id="L65">        searchPanel.setBorder(BorderFactory.createTitledBorder(&quot;搜索条件&quot;));</span>
+
+        // 第一行：关键词和分类
+<span class="nc" id="L68">        JLabel keywordLabel = new JLabel(&quot;关键词:&quot;);</span>
+<span class="nc" id="L69">        keywordField = new JTextField();</span>
+<span class="nc" id="L70">        keywordLabel.setFont(new Font(&quot;微软雅黑&quot;, Font.PLAIN, 12));</span>
+
+<span class="nc" id="L72">        JLabel categoryLabel = new JLabel(&quot;分类:&quot;);</span>
+<span class="nc" id="L73">        categoryComboBox = new JComboBox&lt;&gt;();</span>
+<span class="nc" id="L74">        categoryComboBox.addItem(&quot;全部&quot;);</span>
+<span class="nc bnc" id="L75" title="All 2 branches missed.">        for (var category : user.getCategories()) {</span>
+<span class="nc" id="L76">            categoryComboBox.addItem(category.getName());</span>
+<span class="nc" id="L77">        }</span>
+<span class="nc" id="L78">        categoryLabel.setFont(new Font(&quot;微软雅黑&quot;, Font.PLAIN, 12));</span>
+
+        // 第二行：类型和日期范围
+<span class="nc" id="L81">        JLabel typeLabel = new JLabel(&quot;类型:&quot;);</span>
+<span class="nc" id="L82">        typeComboBox = new JComboBox&lt;&gt;(new String[]{&quot;全部&quot;, &quot;收入&quot;, &quot;支出&quot;});</span>
+<span class="nc" id="L83">        typeLabel.setFont(new Font(&quot;微软雅黑&quot;, Font.PLAIN, 12));</span>
+
+<span class="nc" id="L85">        JLabel dateLabel = new JLabel(&quot;日期范围:&quot;);</span>
+<span class="nc" id="L86">        dateRangeComboBox = new JComboBox&lt;&gt;(new String[]{</span>
+                &quot;全部&quot;, &quot;今天&quot;, &quot;最近7天&quot;, &quot;最近30天&quot;, &quot;本月&quot;, &quot;上月&quot;
+        });
+<span class="nc" id="L89">        dateLabel.setFont(new Font(&quot;微软雅黑&quot;, Font.PLAIN, 12));</span>
+
+        // 添加搜索按钮
+<span class="nc" id="L92">        JButton searchButton = new JButton(&quot;搜索&quot;);</span>
+<span class="nc" id="L93">        searchButton.setFont(new Font(&quot;微软雅黑&quot;, Font.PLAIN, 12));</span>
+<span class="nc" id="L94">        searchButton.addActionListener(e -&gt; performSearch());</span>
+
+<span class="nc" id="L96">        JButton resetButton = new JButton(&quot;重置&quot;);</span>
+<span class="nc" id="L97">        resetButton.setFont(new Font(&quot;微软雅黑&quot;, Font.PLAIN, 12));</span>
+<span class="nc" id="L98">        resetButton.addActionListener(e -&gt; resetSearch());</span>
+
+<span class="nc" id="L100">        searchPanel.add(keywordLabel);</span>
+<span class="nc" id="L101">        searchPanel.add(keywordField);</span>
+<span class="nc" id="L102">        searchPanel.add(categoryLabel);</span>
+<span class="nc" id="L103">        searchPanel.add(categoryComboBox);</span>
+<span class="nc" id="L104">        searchPanel.add(typeLabel);</span>
+<span class="nc" id="L105">        searchPanel.add(typeComboBox);</span>
+<span class="nc" id="L106">        searchPanel.add(dateLabel);</span>
+<span class="nc" id="L107">        searchPanel.add(dateRangeComboBox);</span>
+
+        // 按钮面板
+<span class="nc" id="L110">        JPanel buttonPanel = new JPanel(new FlowLayout());</span>
+<span class="nc" id="L111">        buttonPanel.add(searchButton);</span>
+<span class="nc" id="L112">        buttonPanel.add(resetButton);</span>
+
+<span class="nc" id="L114">        JPanel containerPanel = new JPanel(new BorderLayout());</span>
+<span class="nc" id="L115">        containerPanel.add(searchPanel, BorderLayout.CENTER);</span>
+<span class="nc" id="L116">        containerPanel.add(buttonPanel, BorderLayout.SOUTH);</span>
+
+<span class="nc" id="L118">        return containerPanel;</span>
+    }
+
+    private JPanel createResultPanel() {
+<span class="nc" id="L122">        JPanel resultPanel = new JPanel(new BorderLayout());</span>
+<span class="nc" id="L123">        resultPanel.setBorder(BorderFactory.createTitledBorder(&quot;搜索结果&quot;));</span>
+
+        // 创建表格模型
+<span class="nc" id="L126">        String[] columnNames = {&quot;ID&quot;, &quot;日期&quot;, &quot;类型&quot;, &quot;分类&quot;, &quot;金额&quot;, &quot;备注&quot;};</span>
+<span class="nc" id="L127">        tableModel = new DefaultTableModel(columnNames, 0) {</span>
+            @Override
+            public boolean isCellEditable(int row, int column) {
+<span class="nc" id="L130">                return false; // 使表格不可编辑</span>
+            }
+        };
+
+<span class="nc" id="L134">        resultTable = new JTable(tableModel);</span>
+<span class="nc" id="L135">        resultTable.setFont(new Font(&quot;微软雅黑&quot;, Font.PLAIN, 12));</span>
+<span class="nc" id="L136">        resultTable.getTableHeader().setFont(new Font(&quot;微软雅黑&quot;, Font.BOLD, 12));</span>
+<span class="nc" id="L137">        resultTable.setRowHeight(25);</span>
+
+        // 设置列宽
+<span class="nc" id="L140">        resultTable.getColumnModel().getColumn(0).setPreferredWidth(50);</span>
+<span class="nc" id="L141">        resultTable.getColumnModel().getColumn(1).setPreferredWidth(120);</span>
+<span class="nc" id="L142">        resultTable.getColumnModel().getColumn(2).setPreferredWidth(60);</span>
+<span class="nc" id="L143">        resultTable.getColumnModel().getColumn(3).setPreferredWidth(80);</span>
+<span class="nc" id="L144">        resultTable.getColumnModel().getColumn(4).setPreferredWidth(80);</span>
+<span class="nc" id="L145">        resultTable.getColumnModel().getColumn(5).setPreferredWidth(200);</span>
+
+<span class="nc" id="L147">        JScrollPane scrollPane = new JScrollPane(resultTable);</span>
+
+        // 结果计数标签
+<span class="nc" id="L150">        resultCountLabel = new JLabel(&quot;找到 0 条记录&quot;);</span>
+<span class="nc" id="L151">        resultCountLabel.setFont(new Font(&quot;微软雅黑&quot;, Font.PLAIN, 12));</span>
+<span class="nc" id="L152">        resultCountLabel.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));</span>
+
+<span class="nc" id="L154">        resultPanel.add(scrollPane, BorderLayout.CENTER);</span>
+<span class="nc" id="L155">        resultPanel.add(resultCountLabel, BorderLayout.SOUTH);</span>
+
+<span class="nc" id="L157">        return resultPanel;</span>
+    }
+
+    private JPanel createButtonPanel() {
+<span class="nc" id="L161">        JPanel buttonPanel = new JPanel(new FlowLayout());</span>
+
+<span class="nc" id="L163">        JButton exportButton = new JButton(&quot;导出结果&quot;);</span>
+<span class="nc" id="L164">        JButton closeButton = new JButton(&quot;关闭&quot;);</span>
+
+<span class="nc" id="L166">        exportButton.setFont(new Font(&quot;微软雅黑&quot;, Font.PLAIN, 12));</span>
+<span class="nc" id="L167">        closeButton.setFont(new Font(&quot;微软雅黑&quot;, Font.PLAIN, 12));</span>
+
+<span class="nc" id="L169">        exportButton.addActionListener(e -&gt; exportResults());</span>
+<span class="nc" id="L170">        closeButton.addActionListener(e -&gt; dispose());</span>
+
+<span class="nc" id="L172">        buttonPanel.add(exportButton);</span>
+<span class="nc" id="L173">        buttonPanel.add(closeButton);</span>
+
+<span class="nc" id="L175">        return buttonPanel;</span>
+    }
+
+    private void performSearch() {
+        // 获取搜索条件
+<span class="nc" id="L180">        String keyword = keywordField.getText().trim();</span>
+<span class="nc" id="L181">        String category = (String) categoryComboBox.getSelectedItem();</span>
+<span class="nc" id="L182">        String type = (String) typeComboBox.getSelectedItem();</span>
+
+        // 处理日期范围
+<span class="nc" id="L185">        Date startDate = null;</span>
+<span class="nc" id="L186">        Date endDate = null;</span>
+<span class="nc" id="L187">        String dateRange = (String) dateRangeComboBox.getSelectedItem();</span>
+
+<span class="nc bnc" id="L189" title="All 2 branches missed.">        if (!&quot;全部&quot;.equals(dateRange)) {</span>
+<span class="nc" id="L190">            Calendar calendar = Calendar.getInstance();</span>
+<span class="nc" id="L191">            endDate = calendar.getTime();</span>
+
+<span class="nc" id="L193">            calendar.set(Calendar.HOUR_OF_DAY, 0);</span>
+<span class="nc" id="L194">            calendar.set(Calendar.MINUTE, 0);</span>
+<span class="nc" id="L195">            calendar.set(Calendar.SECOND, 0);</span>
+<span class="nc" id="L196">            calendar.set(Calendar.MILLISECOND, 0);</span>
+
+<span class="nc bnc" id="L198" title="All 6 branches missed.">            switch (dateRange) {</span>
+                case &quot;今天&quot;:
+<span class="nc" id="L200">                    startDate = calendar.getTime();</span>
+<span class="nc" id="L201">                    break;</span>
+                case &quot;最近7天&quot;:
+<span class="nc" id="L203">                    calendar.add(Calendar.DAY_OF_YEAR, -6);</span>
+<span class="nc" id="L204">                    startDate = calendar.getTime();</span>
+<span class="nc" id="L205">                    break;</span>
+                case &quot;最近30天&quot;:
+<span class="nc" id="L207">                    calendar.add(Calendar.DAY_OF_YEAR, -29);</span>
+<span class="nc" id="L208">                    startDate = calendar.getTime();</span>
+<span class="nc" id="L209">                    break;</span>
+                case &quot;本月&quot;:
+<span class="nc" id="L211">                    calendar.set(Calendar.DAY_OF_MONTH, 1);</span>
+<span class="nc" id="L212">                    startDate = calendar.getTime();</span>
+<span class="nc" id="L213">                    break;</span>
+                case &quot;上月&quot;:
+<span class="nc" id="L215">                    calendar.add(Calendar.MONTH, -1);</span>
+<span class="nc" id="L216">                    calendar.set(Calendar.DAY_OF_MONTH, 1);</span>
+<span class="nc" id="L217">                    startDate = calendar.getTime();</span>
+<span class="nc" id="L218">                    calendar.set(Calendar.DAY_OF_MONTH, calendar.getActualMaximum(Calendar.DAY_OF_MONTH));</span>
+<span class="nc" id="L219">                    endDate = calendar.getTime();</span>
+                    break;
+            }
+        }
+
+        // 执行搜索
+<span class="nc" id="L225">        List&lt;Transaction&gt; results = searchService.comprehensiveSearch(keyword, category, type, startDate, endDate);</span>
+
+        // 更新表格
+<span class="nc" id="L228">        updateResultTable(results);</span>
+<span class="nc" id="L229">    }</span>
+
+    private void updateResultTable(List&lt;Transaction&gt; transactions) {
+<span class="nc" id="L232">        tableModel.setRowCount(0);</span>
+
+<span class="nc" id="L234">        SimpleDateFormat dateFormat = new SimpleDateFormat(&quot;yyyy-MM-dd HH:mm&quot;);</span>
+
+<span class="nc bnc" id="L236" title="All 2 branches missed.">        for (Transaction transaction : transactions) {</span>
+<span class="nc" id="L237">            Object[] rowData = {</span>
+<span class="nc" id="L238">                    transaction.getId(),</span>
+<span class="nc" id="L239">                    dateFormat.format(transaction.getDate()),</span>
+<span class="nc" id="L240">                    transaction.getType(),</span>
+<span class="nc" id="L241">                    transaction.getCategory().getName(),</span>
+<span class="nc" id="L242">                    String.format(&quot;%.2f&quot;, transaction.getAmount()),</span>
+<span class="nc" id="L243">                    transaction.getNotes()</span>
+            };
+<span class="nc" id="L245">            tableModel.addRow(rowData);</span>
+<span class="nc" id="L246">        }</span>
+
+        // 更新结果计数
+<span class="nc" id="L249">        resultCountLabel.setText(String.format(&quot;找到 %d 条记录&quot;, transactions.size()));</span>
+<span class="nc" id="L250">    }</span>
+
+    private void resetSearch() {
+<span class="nc" id="L253">        keywordField.setText(&quot;&quot;);</span>
+<span class="nc" id="L254">        categoryComboBox.setSelectedIndex(0);</span>
+<span class="nc" id="L255">        typeComboBox.setSelectedIndex(0);</span>
+<span class="nc" id="L256">        dateRangeComboBox.setSelectedIndex(0);</span>
+<span class="nc" id="L257">        performSearch();</span>
+<span class="nc" id="L258">    }</span>
+
+    private void exportResults() {
+<span class="nc" id="L261">        JOptionPane.showMessageDialog(this,</span>
+                &quot;导出功能待实现\n可将表格数据导出为CSV或Excel格式&quot;,
+                &quot;导出功能&quot;, JOptionPane.INFORMATION_MESSAGE);
+<span class="nc" id="L264">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

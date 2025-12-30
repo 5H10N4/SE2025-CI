@@ -1,0 +1,46 @@
+@startuml
+actor 用户 as User
+participant "主页" as MainPage
+participant "记账页" as AccountPage
+participant "交易管理" as TransManager
+participant "本地数据库" as LocalDB
+participant "预算监控" as BudgetMonitor
+
+== 用户记录一笔支出 ==
+
+User -> MainPage: 点击"记账"按钮
+MainPage -> AccountPage: 打开记账页面
+
+User -> AccountPage: 选择"支出"类型
+User -> AccountPage: 选择分类"餐饮"
+User -> AccountPage: 输入金额"50元"
+User -> AccountPage: 输入备注"KFC"
+User -> AccountPage: 点击"保存"
+
+AccountPage -> TransManager: 创建交易(支出, 餐饮, 50, KFC)
+TransManager -> LocalDB: 保存交易记录
+LocalDB --> TransManager: 返回保存成功
+
+TransManager -> BudgetMonitor: 通知新增支出
+BudgetMonitor -> LocalDB: 查询当前预算
+LocalDB --> BudgetMonitor: 返回预算数据
+BudgetMonitor -> BudgetMonitor: 计算预算进度
+
+BudgetMonitor --> TransManager: 预算状态更新
+TransManager --> AccountPage: 返回操作结果
+AccountPage --> User: 显示"保存成功"
+
+alt 预算超支预警
+    BudgetMonitor -> AccountPage: 发送超支警告
+    AccountPage -> User: 显示"预算超支提醒"
+end
+
+== 更新主页显示 ==
+
+AccountPage -> MainPage: 返回主页
+MainPage -> TransManager: 请求今日支出汇总
+TransManager -> LocalDB: 查询今日交易
+LocalDB --> TransManager: 返回交易数据
+TransManager --> MainPage: 返回今日总支出
+MainPage -> User: 更新主页显示
+@enduml

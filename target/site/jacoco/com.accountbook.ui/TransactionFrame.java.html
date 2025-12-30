@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="zh"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TransactionFrame.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">personal-account-book</a> &gt; <a href="index.source.html" class="el_package">com.accountbook.ui</a> &gt; <span class="el_source">TransactionFrame.java</span></div><h1>TransactionFrame.java</h1><pre class="source lang-java linenums">package com.accountbook.ui;
+
+import com.accountbook.model.User;
+import com.accountbook.service.TransactionService;
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+
+public class TransactionFrame extends JFrame {
+    private User user;
+    private MainFrame mainFrame;
+    private TransactionService transactionService;
+    private JTextField amountField;
+    private JComboBox&lt;String&gt; typeComboBox;
+    private JComboBox&lt;String&gt; categoryComboBox;
+    private JTextArea notesArea;
+
+<span class="nc" id="L19">    public TransactionFrame(User user, MainFrame mainFrame) {</span>
+<span class="nc" id="L20">        this.user = user;</span>
+<span class="nc" id="L21">        this.mainFrame = mainFrame;</span>
+<span class="nc" id="L22">        this.transactionService = new TransactionService();</span>
+<span class="nc" id="L23">        initializeUI();</span>
+<span class="nc" id="L24">    }</span>
+
+    private void initializeUI() {
+<span class="nc" id="L27">        setTitle(&quot;记账&quot;);</span>
+<span class="nc" id="L28">        setSize(350, 400);</span>
+<span class="nc" id="L29">        setLocationRelativeTo(null);</span>
+<span class="nc" id="L30">        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);</span>
+
+<span class="nc" id="L32">        JPanel mainPanel = new JPanel(new BorderLayout());</span>
+<span class="nc" id="L33">        mainPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));</span>
+
+        // 标题
+<span class="nc" id="L36">        JLabel titleLabel = new JLabel(&quot;记账&quot;, JLabel.CENTER);</span>
+<span class="nc" id="L37">        titleLabel.setFont(new Font(&quot;微软雅黑&quot;, Font.BOLD, 18));</span>
+<span class="nc" id="L38">        mainPanel.add(titleLabel, BorderLayout.NORTH);</span>
+
+        // 表单面板
+<span class="nc" id="L41">        JPanel formPanel = new JPanel(new GridLayout(4, 2, 10, 15));</span>
+
+        // 金额
+<span class="nc" id="L44">        JLabel amountLabel = new JLabel(&quot;金额:&quot;);</span>
+<span class="nc" id="L45">        amountField = new JTextField();</span>
+<span class="nc" id="L46">        amountLabel.setFont(new Font(&quot;微软雅黑&quot;, Font.PLAIN, 14));</span>
+
+        // 收支类型
+<span class="nc" id="L49">        JLabel typeLabel = new JLabel(&quot;收支:&quot;);</span>
+<span class="nc" id="L50">        typeComboBox = new JComboBox&lt;&gt;(new String[]{&quot;支出&quot;, &quot;收入&quot;});</span>
+<span class="nc" id="L51">        typeLabel.setFont(new Font(&quot;微软雅黑&quot;, Font.PLAIN, 14));</span>
+
+        // 分类
+<span class="nc" id="L54">        JLabel categoryLabel = new JLabel(&quot;分类:&quot;);</span>
+<span class="nc" id="L55">        categoryComboBox = new JComboBox&lt;&gt;();</span>
+<span class="nc" id="L56">        categoryLabel.setFont(new Font(&quot;微软雅黑&quot;, Font.PLAIN, 14));</span>
+
+        // 备注
+<span class="nc" id="L59">        JLabel notesLabel = new JLabel(&quot;备注:&quot;);</span>
+<span class="nc" id="L60">        notesArea = new JTextArea(3, 20);</span>
+<span class="nc" id="L61">        notesArea.setLineWrap(true);</span>
+<span class="nc" id="L62">        JScrollPane notesScrollPane = new JScrollPane(notesArea);</span>
+<span class="nc" id="L63">        notesLabel.setFont(new Font(&quot;微软雅黑&quot;, Font.PLAIN, 14));</span>
+
+<span class="nc" id="L65">        formPanel.add(amountLabel);</span>
+<span class="nc" id="L66">        formPanel.add(amountField);</span>
+<span class="nc" id="L67">        formPanel.add(typeLabel);</span>
+<span class="nc" id="L68">        formPanel.add(typeComboBox);</span>
+<span class="nc" id="L69">        formPanel.add(categoryLabel);</span>
+<span class="nc" id="L70">        formPanel.add(categoryComboBox);</span>
+<span class="nc" id="L71">        formPanel.add(notesLabel);</span>
+<span class="nc" id="L72">        formPanel.add(notesScrollPane);</span>
+
+<span class="nc" id="L74">        mainPanel.add(formPanel, BorderLayout.CENTER);</span>
+
+        // 按钮面板
+<span class="nc" id="L77">        JPanel buttonPanel = new JPanel(new FlowLayout());</span>
+<span class="nc" id="L78">        JButton saveButton = new JButton(&quot;保存&quot;);</span>
+<span class="nc" id="L79">        JButton clearButton = new JButton(&quot;清空&quot;);</span>
+<span class="nc" id="L80">        JButton backButton = new JButton(&quot;返回&quot;);</span>
+
+<span class="nc" id="L82">        saveButton.setFont(new Font(&quot;微软雅黑&quot;, Font.PLAIN, 14));</span>
+<span class="nc" id="L83">        clearButton.setFont(new Font(&quot;微软雅黑&quot;, Font.PLAIN, 14));</span>
+<span class="nc" id="L84">        backButton.setFont(new Font(&quot;微软雅黑&quot;, Font.PLAIN, 14));</span>
+
+<span class="nc" id="L86">        saveButton.addActionListener(new SaveButtonListener());</span>
+<span class="nc" id="L87">        clearButton.addActionListener(e -&gt; clearForm());</span>
+<span class="nc" id="L88">        backButton.addActionListener(e -&gt; {</span>
+<span class="nc" id="L89">            mainFrame.refreshData();</span>
+<span class="nc" id="L90">            dispose();</span>
+<span class="nc" id="L91">        });</span>
+
+<span class="nc" id="L93">        buttonPanel.add(saveButton);</span>
+<span class="nc" id="L94">        buttonPanel.add(clearButton);</span>
+<span class="nc" id="L95">        buttonPanel.add(backButton);</span>
+
+<span class="nc" id="L97">        mainPanel.add(buttonPanel, BorderLayout.SOUTH);</span>
+
+        // 添加类型变化监听器来更新分类
+<span class="nc" id="L100">        typeComboBox.addActionListener(e -&gt; updateCategories());</span>
+<span class="nc" id="L101">        updateCategories(); // 初始化分类</span>
+
+<span class="nc" id="L103">        add(mainPanel);</span>
+<span class="nc" id="L104">    }</span>
+
+    private void updateCategories() {
+<span class="nc" id="L107">        String selectedType = (String) typeComboBox.getSelectedItem();</span>
+<span class="nc" id="L108">        categoryComboBox.removeAllItems();</span>
+
+<span class="nc" id="L110">        var categories = user.getCategoriesByType(selectedType);</span>
+<span class="nc bnc" id="L111" title="All 2 branches missed.">        for (var category : categories) {</span>
+<span class="nc" id="L112">            categoryComboBox.addItem(category.getName());</span>
+<span class="nc" id="L113">        }</span>
+<span class="nc" id="L114">    }</span>
+
+    private void clearForm() {
+<span class="nc" id="L117">        amountField.setText(&quot;&quot;);</span>
+<span class="nc" id="L118">        notesArea.setText(&quot;&quot;);</span>
+<span class="nc" id="L119">        typeComboBox.setSelectedIndex(0);</span>
+<span class="nc" id="L120">        updateCategories();</span>
+<span class="nc" id="L121">    }</span>
+
+<span class="nc" id="L123">    private class SaveButtonListener implements ActionListener {</span>
+        @Override
+        public void actionPerformed(ActionEvent e) {
+            try {
+<span class="nc" id="L127">                double amount = Double.parseDouble(amountField.getText());</span>
+<span class="nc" id="L128">                String type = (String) typeComboBox.getSelectedItem();</span>
+<span class="nc" id="L129">                String category = (String) categoryComboBox.getSelectedItem();</span>
+<span class="nc" id="L130">                String notes = notesArea.getText().trim();</span>
+
+<span class="nc bnc" id="L132" title="All 2 branches missed.">                if (amount &lt;= 0) {</span>
+<span class="nc" id="L133">                    JOptionPane.showMessageDialog(TransactionFrame.this,</span>
+                            &quot;金额必须大于0&quot;, &quot;输入错误&quot;, JOptionPane.ERROR_MESSAGE);
+<span class="nc" id="L135">                    return;</span>
+                }
+
+<span class="nc bnc" id="L138" title="All 2 branches missed.">                if (category == null) {</span>
+<span class="nc" id="L139">                    JOptionPane.showMessageDialog(TransactionFrame.this,</span>
+                            &quot;请选择分类&quot;, &quot;输入错误&quot;, JOptionPane.ERROR_MESSAGE);
+<span class="nc" id="L141">                    return;</span>
+                }
+
+<span class="nc bnc" id="L144" title="All 2 branches missed.">                if (notes.isEmpty()) {</span>
+<span class="nc" id="L145">                    notes = &quot;无备注&quot;;</span>
+                }
+
+<span class="nc" id="L148">                boolean success = transactionService.addTransaction(user, amount, type, category, notes);</span>
+
+<span class="nc bnc" id="L150" title="All 2 branches missed.">                if (success) {</span>
+<span class="nc" id="L151">                    JOptionPane.showMessageDialog(TransactionFrame.this, &quot;记账成功！&quot;);</span>
+<span class="nc" id="L152">                    clearForm();</span>
+
+                    // 检查预算超支
+<span class="nc bnc" id="L155" title="All 2 branches missed.">                    if (&quot;支出&quot;.equals(type)) {</span>
+<span class="nc" id="L156">                        double currentSpending = user.getTotalExpense();</span>
+<span class="nc" id="L157">                        double budget = user.getMonthlyBudget();</span>
+<span class="nc bnc" id="L158" title="All 4 branches missed.">                        if (user.isEnableAlert() &amp;&amp; currentSpending &gt; budget) {</span>
+<span class="nc" id="L159">                            JOptionPane.showMessageDialog(TransactionFrame.this,</span>
+                                    &quot;⚠️ 预算超支提醒！\n当前支出: &quot; + currentSpending +
+                                            &quot;\n预算: &quot; + budget, &quot;超支提醒&quot;, JOptionPane.WARNING_MESSAGE);
+                        }
+<span class="nc" id="L163">                    }</span>
+
+                } else {
+<span class="nc" id="L166">                    JOptionPane.showMessageDialog(TransactionFrame.this,</span>
+                            &quot;记账失败，请检查输入&quot;, &quot;错误&quot;, JOptionPane.ERROR_MESSAGE);
+                }
+
+<span class="nc" id="L170">            } catch (NumberFormatException ex) {</span>
+<span class="nc" id="L171">                JOptionPane.showMessageDialog(TransactionFrame.this,</span>
+                        &quot;请输入有效的金额&quot;, &quot;输入错误&quot;, JOptionPane.ERROR_MESSAGE);
+<span class="nc" id="L173">            }</span>
+<span class="nc" id="L174">        }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

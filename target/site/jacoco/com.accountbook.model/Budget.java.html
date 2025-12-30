@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="zh"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Budget.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">personal-account-book</a> &gt; <a href="index.source.html" class="el_package">com.accountbook.model</a> &gt; <span class="el_source">Budget.java</span></div><h1>Budget.java</h1><pre class="source lang-java linenums">package com.accountbook.model;
+
+public class Budget {
+    private double monthlyBudget;
+    private boolean includeIncome;
+    private boolean enableAlert;
+    private double alertThreshold;
+
+<span class="fc" id="L9">    public Budget() {</span>
+<span class="fc" id="L10">        this.monthlyBudget = 2000.00;</span>
+<span class="fc" id="L11">        this.includeIncome = false;</span>
+<span class="fc" id="L12">        this.enableAlert = true;</span>
+<span class="fc" id="L13">        this.alertThreshold = 80.0;</span>
+<span class="fc" id="L14">    }</span>
+
+    // Copy constructor
+<span class="nc" id="L17">    public Budget(Budget other) {</span>
+<span class="nc bnc" id="L18" title="All 2 branches missed.">        if (other == null) return;</span>
+<span class="nc" id="L19">        this.monthlyBudget = other.monthlyBudget;</span>
+<span class="nc" id="L20">        this.includeIncome = other.includeIncome;</span>
+<span class="nc" id="L21">        this.enableAlert = other.enableAlert;</span>
+<span class="nc" id="L22">        this.alertThreshold = other.alertThreshold;</span>
+<span class="nc" id="L23">    }</span>
+
+    // getter和setter
+<span class="fc" id="L26">    public double getMonthlyBudget() { return monthlyBudget; }</span>
+<span class="fc" id="L27">    public void setMonthlyBudget(double budget) { this.monthlyBudget = budget; }</span>
+<span class="fc" id="L28">    public boolean isIncludeIncome() { return includeIncome; }</span>
+<span class="fc" id="L29">    public void setIncludeIncome(boolean include) { this.includeIncome = include; }</span>
+<span class="nc" id="L30">    public boolean isEnableAlert() { return enableAlert; }</span>
+<span class="nc" id="L31">    public void setEnableAlert(boolean enable) { this.enableAlert = enable; }</span>
+<span class="nc" id="L32">    public double getAlertThreshold() { return alertThreshold; }</span>
+<span class="nc" id="L33">    public void setAlertThreshold(double threshold) { this.alertThreshold = threshold; }</span>
+
+    public double calculateProgress(double currentSpending) {
+<span class="nc bnc" id="L36" title="All 2 branches missed.">        return monthlyBudget == 0 ? 0 : (currentSpending / monthlyBudget) * 100;</span>
+    }
+
+    public boolean isOverBudget(double currentSpending) {
+<span class="nc bnc" id="L40" title="All 2 branches missed.">        return currentSpending &gt; monthlyBudget;</span>
+    }
+
+    // Return a defensive copy
+<span class="nc" id="L44">    public Budget copy() { return new Budget(this); }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

@@ -1,0 +1,41 @@
+@startuml
+title 记账本APP - 组件架构
+
+component [用户界面] as MobileUI {
+  [主页] as MainPage
+  [预算页] as BudgetPage
+  [记账页] as AccountPage
+  [统计页] as StatisticPage
+  [搜索页] as SearchPage
+}
+
+component [业务逻辑层] as BusinessLayer {
+  [交易管理] as TransManager
+  [统计分析] as StatsEngine
+  [搜索服务] as SearchService
+  [预算监控] as BudgetMonitor
+}
+
+component [数据层] as DataLayer {
+  [本地数据库] as LocalDB
+  [文件存储] as FileStorage
+}
+
+' 连接关系
+MainPage --> AccountPage
+MainPage --> StatisticPage
+MainPage --> SearchPage
+MainPage --> BudgetPage
+
+AccountPage --> TransManager : 添加/编辑交易
+StatisticPage --> StatsEngine : 请求统计图表
+SearchPage --> SearchService : 执行搜索
+BudgetPage --> BudgetMonitor : 设置/查看预算
+
+TransManager --> LocalDB : 存储交易记录
+StatsEngine --> LocalDB : 读取分析数据
+SearchService --> LocalDB : 查询交易记录
+BudgetMonitor --> LocalDB : 存取预算数据
+
+StatsEngine --> FileStorage : 导出报表
+@enduml

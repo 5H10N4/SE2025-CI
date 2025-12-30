@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="zh"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>User.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">personal-account-book</a> &gt; <a href="index.source.html" class="el_package">com.accountbook.model</a> &gt; <span class="el_source">User.java</span></div><h1>User.java</h1><pre class="source lang-java linenums">package com.accountbook.model;
+
+import java.util.*;
+
+public class User {
+    private String username;
+    private Budget budget;
+    private List&lt;Category&gt; categories;
+    private List&lt;Transaction&gt; transactions;
+    private int nextTransactionId;
+
+<span class="fc" id="L12">    public User(String username) {</span>
+<span class="fc" id="L13">        this.username = username;</span>
+<span class="fc" id="L14">        this.budget = new Budget();</span>
+<span class="fc" id="L15">        this.categories = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L16">        this.transactions = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L17">        this.nextTransactionId = 1;</span>
+<span class="fc" id="L18">        initializeDefaultCategories();</span>
+<span class="fc" id="L19">    }</span>
+
+    private void initializeDefaultCategories() {
+        // 支出分类
+<span class="fc" id="L23">        categories.add(new Category(&quot;三餐&quot;, &quot;支出&quot;));</span>
+<span class="fc" id="L24">        categories.add(new Category(&quot;交通&quot;, &quot;支出&quot;));</span>
+<span class="fc" id="L25">        categories.add(new Category(&quot;娱乐&quot;, &quot;支出&quot;));</span>
+<span class="fc" id="L26">        categories.add(new Category(&quot;日用品&quot;, &quot;支出&quot;));</span>
+<span class="fc" id="L27">        categories.add(new Category(&quot;水电煤&quot;, &quot;支出&quot;));</span>
+<span class="fc" id="L28">        categories.add(new Category(&quot;医疗&quot;, &quot;支出&quot;));</span>
+        // 收入分类
+<span class="fc" id="L30">        categories.add(new Category(&quot;工资&quot;, &quot;收入&quot;));</span>
+<span class="fc" id="L31">        categories.add(new Category(&quot;奖金&quot;, &quot;收入&quot;));</span>
+<span class="fc" id="L32">        categories.add(new Category(&quot;投资&quot;, &quot;收入&quot;));</span>
+<span class="fc" id="L33">    }</span>
+
+    public void addTransaction(double amount, String type, Category category, String notes) {
+<span class="fc" id="L36">        Transaction transaction = new Transaction(nextTransactionId++, amount, type, category, notes);</span>
+<span class="fc" id="L37">        transactions.add(transaction);</span>
+<span class="fc" id="L38">    }</span>
+
+    public void removeTransaction(int transactionId) {
+<span class="nc bnc" id="L41" title="All 2 branches missed.">        transactions.removeIf(t -&gt; t.getId() == transactionId);</span>
+<span class="nc" id="L42">    }</span>
+
+    public List&lt;Transaction&gt; getTransactions() {
+<span class="fc" id="L45">        return new ArrayList&lt;&gt;(transactions);</span>
+    }
+
+    public List&lt;Category&gt; getCategories() {
+        // 植入缺陷：返回内部集合的引用，而不是防御性副本
+        // return new ArrayList&lt;&gt;(categories);
+<span class="fc" id="L51">        return categories;  // 危险：外部可以修改内部列表</span>
+    }
+
+    public List&lt;Category&gt; getCategoriesByType(String type) {
+<span class="fc" id="L55">        List&lt;Category&gt; result = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">        for (Category category : categories) {</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">            if (category.getType().equals(type)) {</span>
+<span class="fc" id="L58">                result.add(category);</span>
+            }
+<span class="fc" id="L60">        }</span>
+<span class="fc" id="L61">        return result;</span>
+    }
+
+    // Return a defensive copy of Budget to avoid exposing internal state
+    public Budget getBudget() {
+<span class="nc bnc" id="L66" title="All 2 branches missed.">        return budget == null ? null : budget.copy();</span>
+    }
+
+    // Internal accessor for services/UI that need to mutate the budget safely
+    // These methods modify the internal Budget instance under control
+<span class="fc" id="L71">    public void setMonthlyBudget(double budgetValue) { this.budget.setMonthlyBudget(budgetValue); }</span>
+<span class="fc" id="L72">    public void setIncludeIncome(boolean include) { this.budget.setIncludeIncome(include); }</span>
+<span class="nc" id="L73">    public void setEnableAlert(boolean enable) { this.budget.setEnableAlert(enable); }</span>
+<span class="nc" id="L74">    public void setAlertThreshold(double threshold) { this.budget.setAlertThreshold(threshold); }</span>
+
+    // Provide read-only helpers that don't expose the Budget object
+<span class="fc" id="L77">    public double getMonthlyBudget() { return this.budget.getMonthlyBudget(); }</span>
+<span class="nc" id="L78">    public boolean isIncludeIncome() { return this.budget.isIncludeIncome(); }</span>
+<span class="nc" id="L79">    public boolean isEnableAlert() { return this.budget.isEnableAlert(); }</span>
+<span class="nc" id="L80">    public double getAlertThreshold() { return this.budget.getAlertThreshold(); }</span>
+
+    public double getTotalIncome() {
+<span class="nc" id="L83">        return transactions.stream()</span>
+<span class="nc" id="L84">                .filter(t -&gt; &quot;收入&quot;.equals(t.getType()))</span>
+<span class="nc" id="L85">                .mapToDouble(Transaction::getAmount)</span>
+<span class="nc" id="L86">                .sum();</span>
+    }
+
+    public double getTotalExpense() {
+<span class="nc" id="L90">        return transactions.stream()</span>
+<span class="nc" id="L91">                .filter(t -&gt; &quot;支出&quot;.equals(t.getType()))</span>
+<span class="nc" id="L92">                .mapToDouble(Transaction::getAmount)</span>
+<span class="nc" id="L93">                .sum();</span>
+    }
+
+    public double getBalance() {
+<span class="nc" id="L97">        return getMonthlyBudget() - getTotalExpense();</span>
+    }
+
+    public double getTodayExpense() {
+<span class="nc" id="L101">        Calendar today = Calendar.getInstance();</span>
+<span class="nc" id="L102">        return transactions.stream()</span>
+<span class="nc" id="L103">                .filter(t -&gt; &quot;支出&quot;.equals(t.getType()))</span>
+<span class="nc" id="L104">                .filter(t -&gt; {</span>
+<span class="nc" id="L105">                    Calendar transCal = Calendar.getInstance();</span>
+<span class="nc" id="L106">                    transCal.setTime(t.getDate());</span>
+<span class="nc bnc" id="L107" title="All 2 branches missed.">                    return transCal.get(Calendar.YEAR) == today.get(Calendar.YEAR) &amp;&amp;</span>
+<span class="nc bnc" id="L108" title="All 2 branches missed.">                           transCal.get(Calendar.DAY_OF_YEAR) == today.get(Calendar.DAY_OF_YEAR);</span>
+                })
+<span class="nc" id="L110">                .mapToDouble(Transaction::getAmount)</span>
+<span class="nc" id="L111">                .sum();</span>
+    }
+    public boolean isIncludedIncome(){
+<span class="fc" id="L114">        return budget.isIncludeIncome();</span>
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

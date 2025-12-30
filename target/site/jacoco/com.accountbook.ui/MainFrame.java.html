@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="zh"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MainFrame.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">personal-account-book</a> &gt; <a href="index.source.html" class="el_package">com.accountbook.ui</a> &gt; <span class="el_source">MainFrame.java</span></div><h1>MainFrame.java</h1><pre class="source lang-java linenums">package com.accountbook.ui;
+
+import com.accountbook.model.Transaction;
+import com.accountbook.model.User;
+import javax.swing.*;
+import java.awt.*;
+
+public class MainFrame extends JFrame {
+    private User user;
+
+<span class="nc" id="L11">    public MainFrame(User user) {</span>
+<span class="nc" id="L12">        this.user = user;</span>
+<span class="nc" id="L13">        initializeUI();</span>
+<span class="nc" id="L14">    }</span>
+
+    private void initializeUI() {
+<span class="nc" id="L17">        setTitle(&quot;个人记账本&quot;);</span>
+<span class="nc" id="L18">        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);</span>
+<span class="nc" id="L19">        setSize(400, 600);</span>
+<span class="nc" id="L20">        setLocationRelativeTo(null);</span>
+
+        // 创建主面板
+<span class="nc" id="L23">        JPanel mainPanel = new JPanel(new BorderLayout());</span>
+
+        // 顶部信息面板
+<span class="nc" id="L26">        JPanel infoPanel = new JPanel(new GridLayout(3, 1));</span>
+<span class="nc" id="L27">        infoPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));</span>
+
+<span class="nc" id="L29">        double balance = user.getBalance();</span>
+<span class="nc" id="L30">        double budget = user.getMonthlyBudget();</span>
+<span class="nc" id="L31">        double expense = user.getTotalExpense();</span>
+<span class="nc" id="L32">        double todayExpense = user.getTodayExpense();</span>
+
+<span class="nc" id="L34">        JLabel balanceLabel = new JLabel(String.format(&quot;本月结余: %.2f&quot;, balance), JLabel.CENTER);</span>
+<span class="nc" id="L35">        JLabel budgetLabel = new JLabel(String.format(&quot;预算: %.2f  支出: %.2f&quot;, budget, expense), JLabel.CENTER);</span>
+<span class="nc" id="L36">        JLabel todayLabel = new JLabel(String.format(&quot;今日支出: -%.2f&quot;, todayExpense), JLabel.CENTER);</span>
+
+<span class="nc" id="L38">        balanceLabel.setFont(new Font(&quot;微软雅黑&quot;, Font.BOLD, 18));</span>
+<span class="nc" id="L39">        budgetLabel.setFont(new Font(&quot;微软雅黑&quot;, Font.PLAIN, 14));</span>
+<span class="nc" id="L40">        todayLabel.setFont(new Font(&quot;微软雅黑&quot;, Font.PLAIN, 14));</span>
+
+        // 设置颜色
+<span class="nc bnc" id="L43" title="All 2 branches missed.">        balanceLabel.setForeground(balance &gt;= 0 ? Color.BLACK : Color.RED);</span>
+<span class="nc" id="L44">        todayLabel.setForeground(Color.RED);</span>
+
+<span class="nc" id="L46">        infoPanel.add(balanceLabel);</span>
+<span class="nc" id="L47">        infoPanel.add(budgetLabel);</span>
+<span class="nc" id="L48">        infoPanel.add(todayLabel);</span>
+
+        // 交易记录列表
+<span class="nc" id="L51">        JPanel transactionPanel = createTransactionList();</span>
+
+        // 底部导航按钮
+<span class="nc" id="L54">        JPanel navPanel = new JPanel(new GridLayout(1, 4, 10, 0));</span>
+<span class="nc" id="L55">        navPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));</span>
+<span class="nc" id="L56">        JButton budgetBtn = new JButton(&quot;预算&quot;);</span>
+<span class="nc" id="L57">        JButton transactionBtn = new JButton(&quot;记账&quot;);</span>
+<span class="nc" id="L58">        JButton statsBtn = new JButton(&quot;统计&quot;);</span>
+<span class="nc" id="L59">        JButton searchBtn = new JButton(&quot;查找&quot;);</span>
+
+        // 设置按钮样式
+<span class="nc" id="L62">        Font buttonFont = new Font(&quot;微软雅黑&quot;, Font.PLAIN, 14);</span>
+<span class="nc" id="L63">        budgetBtn.setFont(buttonFont);</span>
+<span class="nc" id="L64">        transactionBtn.setFont(buttonFont);</span>
+<span class="nc" id="L65">        statsBtn.setFont(buttonFont);</span>
+<span class="nc" id="L66">        searchBtn.setFont(buttonFont);</span>
+
+<span class="nc" id="L68">        navPanel.add(budgetBtn);</span>
+<span class="nc" id="L69">        navPanel.add(transactionBtn);</span>
+<span class="nc" id="L70">        navPanel.add(statsBtn);</span>
+<span class="nc" id="L71">        navPanel.add(searchBtn);</span>
+
+        // 添加事件监听
+<span class="nc" id="L74">        budgetBtn.addActionListener(e -&gt; new BudgetFrame(user, this).setVisible(true));</span>
+<span class="nc" id="L75">        transactionBtn.addActionListener(e -&gt; new TransactionFrame(user, this).setVisible(true));</span>
+<span class="nc" id="L76">        statsBtn.addActionListener(e -&gt; new StatisticsFrame(user).setVisible(true));</span>
+<span class="nc" id="L77">        searchBtn.addActionListener(e-&gt; new SearchFrame(user).setVisible(true));</span>
+
+<span class="nc" id="L79">        mainPanel.add(infoPanel, BorderLayout.NORTH);</span>
+<span class="nc" id="L80">        mainPanel.add(new JScrollPane(transactionPanel), BorderLayout.CENTER);</span>
+<span class="nc" id="L81">        mainPanel.add(navPanel, BorderLayout.SOUTH);</span>
+
+<span class="nc" id="L83">        add(mainPanel);</span>
+<span class="nc" id="L84">    }</span>
+
+    private JPanel createTransactionList() {
+<span class="nc" id="L87">        JPanel panel = new JPanel();</span>
+<span class="nc" id="L88">        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));</span>
+<span class="nc" id="L89">        panel.setBorder(BorderFactory.createTitledBorder(&quot;最近交易记录&quot;));</span>
+
+<span class="nc" id="L91">        var transactions = user.getTransactions();</span>
+
+<span class="nc bnc" id="L93" title="All 2 branches missed.">        if (transactions.isEmpty()) {</span>
+<span class="nc" id="L94">            JLabel emptyLabel = new JLabel(&quot;暂无交易记录&quot;, JLabel.CENTER);</span>
+<span class="nc" id="L95">            emptyLabel.setFont(new Font(&quot;微软雅黑&quot;, Font.PLAIN, 14));</span>
+<span class="nc" id="L96">            panel.add(emptyLabel);</span>
+<span class="nc" id="L97">        } else {</span>
+            // 显示最近5条记录
+<span class="nc" id="L99">            int count = Math.min(5, transactions.size());</span>
+<span class="nc bnc" id="L100" title="All 4 branches missed.">            for (int i = transactions.size() - 1; i &gt;= transactions.size() - count &amp;&amp; i &gt;= 0; i--) {</span>
+<span class="nc" id="L101">                Transaction t = transactions.get(i);</span>
+<span class="nc" id="L102">                JPanel itemPanel = new JPanel(new BorderLayout());</span>
+<span class="nc" id="L103">                itemPanel.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));</span>
+
+<span class="nc" id="L105">                JLabel categoryLabel = new JLabel(t.getCategory().getName());</span>
+<span class="nc" id="L106">                JLabel amountLabel = new JLabel(String.format(&quot;%s%.2f&quot;,</span>
+<span class="nc bnc" id="L107" title="All 2 branches missed.">                        &quot;支出&quot;.equals(t.getType()) ? &quot;-&quot; : &quot;+&quot;, t.getAmount()));</span>
+<span class="nc" id="L108">                JLabel noteLabel = new JLabel(t.getNotes(), JLabel.RIGHT);</span>
+
+<span class="nc" id="L110">                categoryLabel.setFont(new Font(&quot;微软雅黑&quot;, Font.PLAIN, 14));</span>
+<span class="nc" id="L111">                amountLabel.setFont(new Font(&quot;微软雅黑&quot;, Font.BOLD, 14));</span>
+<span class="nc" id="L112">                noteLabel.setFont(new Font(&quot;微软雅黑&quot;, Font.PLAIN, 12));</span>
+
+                // 设置金额颜色
+<span class="nc bnc" id="L115" title="All 2 branches missed.">                amountLabel.setForeground(&quot;支出&quot;.equals(t.getType()) ? Color.RED : Color.GREEN);</span>
+
+<span class="nc" id="L117">                itemPanel.add(categoryLabel, BorderLayout.WEST);</span>
+<span class="nc" id="L118">                itemPanel.add(amountLabel, BorderLayout.CENTER);</span>
+<span class="nc" id="L119">                itemPanel.add(noteLabel, BorderLayout.EAST);</span>
+
+<span class="nc" id="L121">                panel.add(itemPanel);</span>
+<span class="nc" id="L122">                panel.add(new JSeparator());</span>
+            }
+        }
+
+<span class="nc" id="L126">        return panel;</span>
+    }
+
+    // 刷新数据显示
+    public void refreshData() {
+<span class="nc" id="L131">        getContentPane().removeAll();</span>
+<span class="nc" id="L132">        initializeUI();</span>
+<span class="nc" id="L133">        revalidate();</span>
+<span class="nc" id="L134">        repaint();</span>
+<span class="nc" id="L135">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>
